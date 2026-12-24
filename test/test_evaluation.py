@@ -1,6 +1,12 @@
 import chess
 import unittest
-from evaluate import evaluate_board, move_value, check_end_game
+from evaluate import (
+    evaluate_board,
+    move_value,
+    check_end_game,
+    kingEvalWhite,
+    kingEvalEndGameWhite,
+)
 
 
 class TestEvaluation(unittest.TestCase):
@@ -111,6 +117,20 @@ class TestEvaluation(unittest.TestCase):
         # one queen and one minor piece each
         board = chess.Board("3k3q/3p4/8/8/8/8/4P3/Q3K3 w - - 0 1")
         self.assertEqual(check_end_game(board), True)
+
+    def test_king_tables_are_symmetrical(self):
+        """
+        Test the king is valued the same on the left and right of the board
+        """
+        tables = {
+            "kingEvalWhite": kingEvalWhite,
+            "kingEvalEndGameWhite": kingEvalEndGameWhite,
+        }
+        for name, table in tables.items():
+            for start in range(0, 64, 8):
+                rank = table[start : start + 8]
+                with self.subTest(table=name, rank=start // 8 + 1):
+                    self.assertEqual(rank, rank[::-1])
 
     def test_evaluate_board(self):
         white_down_one_pawn = chess.Board(
