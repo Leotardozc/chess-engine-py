@@ -21,6 +21,9 @@ def start():
     while not board.is_game_over():
         board.push(next_move(get_depth(), board, debug=False))
         print(render(board))
+        # The engine's move may have ended the game
+        if board.is_game_over():
+            break
         board.push(get_move(board))
 
     print(f"\nResult: [w] {board.result()} [b]")
