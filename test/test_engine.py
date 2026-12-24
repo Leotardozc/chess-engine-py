@@ -158,3 +158,19 @@ class TestCommunication(unittest.TestCase):
 
             # bot is in a favorable position, should avoid threefold repetition
             self.assertNotEqual(patched_output.getvalue().splitlines()[1], "bestmove c6a8")
+
+    def test_go_command_when_game_is_over(self):
+        """
+        Test go command replies with a null move when there are no legal moves
+        """
+        positions = {
+            "checkmate": "position startpos moves f2f3 e7e5 g2g4 d8h4",
+            "stalemate": "position fen 7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",
+        }
+        for name, position in positions.items():
+            with self.subTest(name):
+                board = chess.Board()
+                with patch("sys.stdout", new=StringIO()) as patched_output:
+                    command(3, board, position)
+                    command(3, board, "go")
+                self.assertEqual(patched_output.getvalue().strip(), "bestmove 0000")

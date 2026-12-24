@@ -71,6 +71,11 @@ def command(depth: int, board: chess.Board, msg: str):
         print(board.fen())
 
     if msg[0:2] == "go":
+        if not any(board.legal_moves):
+            # The UCI protocol uses 0000 for "no move"
+            print("bestmove 0000")
+            return
+
         _move = next_move(depth, board)
         print(f"bestmove {_move}")
         return
